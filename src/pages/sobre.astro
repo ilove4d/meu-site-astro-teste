@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Início', url: '/' },
+  { name: 'Sobre', url: '/sobre/' },
+];
+---
+
+<BaseLayout
+  title="Sobre"
+  description={`Conheça a história, metodologia e os diferenciais técnicos da ${siteConfig.name}.`}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Início</a></li>
+          <li aria-current="page">Sobre</li>
+        </ol>
+      </nav>
+
+      <div class="prose">
+        <span class="eyebrow">Institucional</span>
+        <h1>Construindo sites rápidos, enxutos e focados em resultado orgânico</h1>
+        <p>
+          A <strong>{siteConfig.name}</strong> nasceu com um objetivo simples: eliminar a
+          complexidade desnecessária dos sites tradicionais e entregar ativos digitais que carregam
+          em milissegundos, posicionam melhor no Google e não geram custos fixos abusivos com
+          servidores.
+        </p>
+
+        <h2>Nossa filosofia técnica</h2>
+        <p>
+          Acreditamos que um site institucional não precisa de um servidor pesado rodando a cada
+          acesso. Ao combinar geração estática com <strong>Astro</strong>, versionamento em
+          <strong>GitHub</strong> e distribuição global no <strong>Cloudflare Pages</strong>, seu
+          negócio passa a operar na mesma rede de borda utilizada por grandes empresas de tecnologia.
+        </p>
+
+        <h2>Pilares do nosso trabalho</h2>
+        <ul>
+          <li>
+            <strong>Performance como padrão:</strong> código enxuto, sem fontes externas pesadas ou
+            scripts desnecessários bloqueando a primeira pintura.
+          </li>
+          <li>
+            <strong>SEO técnico desde a base:</strong> hierarquia semântica de títulos, canonicals
+            consistentes, sitemap automático e Schema.org estruturado.
+          </li>
+          <li>
+            <strong>Autonomia total para o cliente:</strong> código limpo, legível e fácil de evoluir
+            com IA ou qualquer desenvolvedor, sem aprisionamento em plataformas fechadas.
+          </li>
+        </ul>
+
+        <div class="btn-group" style="margin-top: 2rem;">
+          <a href="/servicos/" class="btn btn-primary">Conhecer nossos serviços</a>
+          <a href="/contato/" class="btn btn-secondary">Entrar em contato</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

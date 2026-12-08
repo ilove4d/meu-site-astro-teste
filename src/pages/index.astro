@@ -1,0 +1,233 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FAQ from '../components/FAQ.astro';
+import { siteConfig } from '../config/site';
+import type { FAQItem } from '../components/SchemaOrg.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const faqItems: FAQItem[] = [
+  {
+    question: 'Por que usar Astro em vez de um CMS tradicional pesado?',
+    answer:
+      'O Astro compila o site inteiro em HTML e CSS estáticos durante o build, eliminando consultas lentas a banco de dados e scripts bloqueantes. Isso entrega carregamento instantâneo e notas máximas no PageSpeed.',
+  },
+  {
+    question: 'A hospedagem no Cloudflare Pages realmente custa zero?',
+    answer:
+      'Sim. O plano gratuito do Cloudflare Pages inclui largura de banda ilimitada, SSL automático, deploys contínuos via GitHub e distribuição global na Edge Network sem mensalidade de servidor.',
+  },
+  {
+    question: 'Como faço para atualizar textos, serviços ou artigos do blog?',
+    answer:
+      'Todo o conteúdo fica organizado em arquivos simples (src/config/site.ts e arquivos Markdown em src/content/). Basta editar, fazer commit no GitHub e o Cloudflare Pages publica em menos de 60 segundos.',
+  },
+  {
+    question: 'Este template já vem preparado para SEO e Google?',
+    answer:
+      'Sim. Todas as páginas contam com HTML semântico, metatags canônicas, Open Graph, Sitemap XML automático, robots.txt e marcações JSON-LD de Schema.org (Organization, Service, Article, BreadcrumbList e FAQPage).',
+  },
+];
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} faq={faqItems}>
+  <section class="section hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">Astro + GitHub + Cloudflare Pages</span>
+        <h1>Sites ultrarrápidos focados em SEO e custo zero de hospedagem.</h1>
+        <p class="hero-lead">
+          Estrutura profissional em páginas estáticas com Schema.org nativo, carregamento em
+          milissegundos na rede global da Cloudflare e manutenção simples versionada no Git.
+        </p>
+        <div class="btn-group">
+          <a href={siteConfig.cta.href} class="btn btn-primary">{siteConfig.cta.label}</a>
+          <a href="/servicos/" class="btn btn-secondary">Ver serviços</a>
+        </div>
+      </div>
+
+      <div class="stats-grid" aria-label="Destaques técnicos da arquitetura">
+        <div class="stat-box">
+          <span class="stat-value">100/100</span>
+          <span class="stat-label">Meta de performance no PageSpeed</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">+300</span>
+          <span class="stat-label">Cidades na Edge CDN Cloudflare</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">R$ 0/mês</span>
+          <span class="stat-label">Sem mensalidade de servidor VPS</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">&lt; 60s</span>
+          <span class="stat-label">Deploy automático após git push</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Soluções</span>
+        <h2>Serviços estruturados para gerar autoridade e conversão</h2>
+        <p>
+          Cada serviço possui página dedicada em Markdown com benefícios claros, URL amigável e
+          marcação <code>Service</code> no Schema.org.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        {
+          services.map((service) => (
+            <article class="card">
+              <div>
+                <div class="card-icon" aria-hidden="true">
+                  {service.data.icon}
+                </div>
+                <h3>{service.data.title}</h3>
+                <p>{service.data.shortDescription}</p>
+              </div>
+              <a href={`/servicos/${service.id}/`} class="card-link">
+                Saiba mais →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Arquitetura</span>
+        <h2>Por que esta estrutura supera sites tradicionais</h2>
+        <p>
+          Projetada para eliminar gargalos de hospedagem, vulnerabilidades de plugins e bloqueios de
+          renderização.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>HTML estático pré-compilado</h3>
+          <p>
+            Zero banco de dados em produção. As páginas já chegam prontas ao navegador, reduzindo o
+            TTFB para milissegundos mesmo em conexões móveis.
+          </p>
+        </div>
+        <div class="card">
+          <h3>SEO técnico e Schema.org nativos</h3>
+          <p>
+            Sitemap XML automático, URLs canônicas, cabeçalhos de segurança em <code>_headers</code> e
+            dados estruturados em JSON-LD sem depender de plugins pagos.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Versionamento e deploy contínuo</h3>
+          <p>
+            Todo código e conteúdo ficam seguros no GitHub. Cada alteração enviada dispara uma nova
+            publicação automática no Cloudflare Pages com histórico reversível.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Pronto para escalar com IA</h3>
+          <p>
+            Estrutura modular em TypeScript e Markdown para criar dezenas de páginas de serviços ou
+            artigos rapidamente mantendo consistência visual e semântica.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Dúvidas frequentes</span>
+        <h2>Perguntas comuns sobre o projeto</h2>
+      </div>
+      <FAQ items={faqItems} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Conteúdo</span>
+        <h2>Últimos artigos do blog</h2>
+        <p>Guias práticos sobre infraestrutura estática, SEO técnico e performance web.</p>
+      </div>
+
+      <div class="grid grid-2">
+        {
+          posts.map((post) => (
+            <article class="card">
+              <div>
+                <span class="badge">{post.data.category}</span>
+                <h3 style="margin-top: 0.85rem;">{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </div>
+              <div class="post-meta-row">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <a href={`/blog/${post.id}/`} class="card-link" style="margin-top: 0;">
+                  Ler artigo →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 1rem;">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <h2>Pronto para publicar seu site sem pagar servidor?</h2>
+          <p>
+            Personalize os dados da sua empresa em poucos minutos ou fale conosco para planejar a
+            criação ou migração do seu projeto.
+          </p>
+        </div>
+        <a href="/contato/" class="btn btn-primary">Falar com a equipe</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-content {
+    max-width: 780px;
+  }
+
+  .hero-lead {
+    font-size: 1.15rem;
+    max-width: 64ch;
+    margin-bottom: 1.75rem;
+  }
+
+  .post-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+</style>

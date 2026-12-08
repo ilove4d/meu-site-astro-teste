@@ -1,0 +1,98 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const postUrl = `/blog/${post.id}/`;
+const breadcrumbs = [
+  { name: 'Início', url: '/' },
+  { name: 'Blog', url: '/blog/' },
+  { name: post.data.title, url: postUrl },
+];
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={post.data.updatedDate?.toISOString()}
+  breadcrumbs={breadcrumbs}
+  article={{
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    dateModified: post.data.updatedDate?.toISOString(),
+    authorName: post.data.author,
+    url: postUrl,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Início</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li aria-current="page">{post.data.title}</li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <header class="article-header">
+          <span class="eyebrow">{post.data.category}</span>
+          <h1>{post.data.title}</h1>
+          <p class="article-meta">
+            Por <strong>{post.data.author}</strong> • Publicado em{' '}
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </p>
+        </header>
+
+        <Content />
+
+        <footer class="article-footer">
+          <ul class="badge-list">
+            {post.data.tags.map((tag) => <li class="badge">#{tag}</li>)}
+          </ul>
+          <a href="/blog/" class="card-link">← Voltar para todos os artigos</a>
+        </footer>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-meta {
+    font-size: 0.925rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+  }
+
+  .article-footer {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    gap: 1rem;
+  }
+</style>

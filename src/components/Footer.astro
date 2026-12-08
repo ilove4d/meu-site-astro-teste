@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../config/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">{siteConfig.name}</p>
+      <p class="footer-desc">{siteConfig.tagline}</p>
+      <p class="footer-meta">
+        {siteConfig.contact.address.street}<br />
+        {siteConfig.contact.address.city} — {siteConfig.contact.address.state}
+      </p>
+    </div>
+
+    <div>
+      <p class="footer-title">Navegação</p>
+      <ul class="footer-links">
+        {
+          siteConfig.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-title">Serviços</p>
+      <ul class="footer-links">
+        {
+          services.map((service) => (
+            <li>
+              <a href={`/servicos/${service.id}/`}>{service.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-title">Contato</p>
+      <ul class="footer-links">
+        <li>
+          <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
+        </li>
+        <li>
+          <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer">
+            WhatsApp: {siteConfig.contact.phone}
+          </a>
+        </li>
+        <li>
+          <a href="/sitemap-index.xml">Sitemap XML</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {currentYear} {siteConfig.name}. Construído com Astro e hospedado na Edge.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-top: 3.5rem;
+    padding-bottom: 2rem;
+    margin-top: 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .footer-brand {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-desc,
+  .footer-meta {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .footer-title {
+    font-weight: 700;
+    font-size: 0.925rem;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .footer-links a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+</style>

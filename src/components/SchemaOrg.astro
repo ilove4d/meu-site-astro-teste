@@ -1,0 +1,137 @@
+---
+import { siteConfig } from '../config/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+export interface ServiceSchema {
+  name: string;
+  description: string;
+  url: string;
+}
+
+export interface ArticleSchema {
+  headline: string;
+  description: string;
+  datePublished: string;
+  dateModified?: string;
+  authorName: string;
+  url: string;
+}
+
+export interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  faq?: FAQItem[];
+  service?: ServiceSchema;
+  article?: ArticleSchema;
+}
+
+const { breadcrumbs, faq, service, article } = Astro.props;
+
+const baseUrl = (Astro.site ? Astro.site.toString() : siteConfig.url).replace(/\/$/, '');
+const orgId = `${baseUrl}/#organization`;
+const websiteId = `${baseUrl}/#website`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': ['Organization', siteConfig.businessType],
+    '@id': orgId,
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url: baseUrl,
+    email: siteConfig.contact.email,
+    telephone: siteConfig.contact.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: siteConfig.contact.address.street,
+      addressLocality: siteConfig.contact.address.city,
+      addressRegion: siteConfig.contact.address.state,
+      postalCode: siteConfig.contact.address.postalCode,
+      addressCountry: siteConfig.contact.address.country,
+    },
+    sameAs: Object.values(siteConfig.social),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    url: baseUrl,
+    name: siteConfig.name,
+    description: siteConfig.tagline,
+    inLanguage: siteConfig.lang,
+    publisher: { '@id': orgId },
+  },
+];
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url.startsWith('http') ? item.url : `${baseUrl}${item.url}`,
+    })),
+  });
+}
+
+if (service) {
+  graph.push({
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    url: service.url.startsWith('http') ? service.url : `${baseUrl}${service.url}`,
+    provider: { '@id': orgId },
+    areaServed: {
+      '@type': 'Country',
+      name: 'Brasil',
+    },
+  });
+}
+
+if (article) {
+  graph.push({
+    '@type': 'Article',
+    headline: article.headline,
+    description: article.description,
+    datePublished: article.datePublished,
+    ...(article.dateModified ? { dateModified: article.dateModified } : {}),
+    author: {
+      '@type': 'Person',
+      name: article.authorName,
+    },
+    publisher: { '@id': orgId },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': article.url.startsWith('http') ? article.url : `${baseUrl}${article.url}`,
+    },
+  });
+}
+
+if (faq && faq.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': graph,
+});
+---
+
+<script type="application/ld+json" set:html={jsonLd} />

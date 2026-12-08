@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Início', url: '/' },
+  { name: 'Contato', url: '/contato/' },
+];
+---
+
+<BaseLayout
+  title="Contato"
+  description={`Entre em contato com a ${siteConfig.name} por e-mail, WhatsApp ou pelo formulário de atendimento.`}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Início</a></li>
+          <li aria-current="page">Contato</li>
+        </ol>
+      </nav>
+
+      <div class="section-header">
+        <span class="eyebrow">Atendimento</span>
+        <h1>Fale com a nossa equipe</h1>
+        <p>
+          Escolha o canal mais conveniente para conversar sobre seu novo site, auditoria de SEO ou
+          migração para o Cloudflare Pages.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="grid" style="align-content: start;">
+          <div class="card">
+            <h3>WhatsApp</h3>
+            <p>Atendimento rápido em horário comercial.</p>
+            <a
+              href={siteConfig.contact.whatsapp}
+              class="btn btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chamar no WhatsApp
+            </a>
+          </div>
+
+          <div class="card">
+            <h3>E-mail direto</h3>
+            <p>Envie detalhes do seu domínio ou projeto atual.</p>
+            <a href={`mailto:${siteConfig.contact.email}`} class="card-link" style="margin-top: 0;">
+              {siteConfig.contact.email}
+            </a>
+          </div>
+
+          <div class="card">
+            <h3>Endereço</h3>
+            <p style="margin-bottom: 0;">
+              {siteConfig.contact.address.street}<br />
+              {siteConfig.contact.address.city} — {siteConfig.contact.address.state}, CEP{' '}
+              {siteConfig.contact.address.postalCode}
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Envie uma mensagem</h2>
+          <p>
+            Preencha os campos abaixo. Este formulário estático pode ser conectado facilmente ao
+            Formspree, Web3Forms ou a uma Cloudflare Pages Function.
+          </p>
+
+          <!--
+            Para ativar o envio em produção sem backend próprio:
+            1) Crie um endpoint gratuito no Formspree (https://formspree.io) ou Web3Forms (https://web3forms.com)
+            2) Substitua o atributo `action` abaixo pela URL do seu endpoint e use method="POST"
+          -->
+          <form class="form-stack" action="#" method="POST">
+            <div class="field">
+              <label for="nome">Nome completo</label>
+              <input id="nome" name="nome" type="text" required placeholder="Seu nome" />
+            </div>
+
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="voce@suaempresa.com.br"
+              />
+            </div>
+
+            <div class="field">
+              <label for="assunto">Interesse principal</label>
+              <select id="assunto" name="assunto">
+                <option value="criacao-de-site">Criação de site em Astro</option>
+                <option value="seo-tecnico">Consultoria de SEO Técnico</option>
+                <option value="migracao-cloudflare">Migração para Cloudflare Pages</option>
+                <option value="outro">Outro assunto</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="mensagem">Mensagem</label>
+              <textarea
+                id="mensagem"
+                name="mensagem"
+                rows="4"
+                required
+                placeholder="Conte brevemente sobre o seu projeto ou site atual..."
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enviar mensagem</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

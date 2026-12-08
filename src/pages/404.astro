@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página não encontrada (404)"
+  description="A página solicitada não foi encontrada neste endereço."
+  noindex={true}
+>
+  <section class="section">
+    <div class="container" style="max-width: 680px; text-align: center; padding-block: 3rem;">
+      <span class="eyebrow">Erro 404</span>
+      <h1>Página não encontrada</h1>
+      <p>
+        O endereço que você tentou acessar não existe ou foi movido. Use os links abaixo para
+        continuar navegando.
+      </p>
+      <div class="btn-group" style="justify-content: center; margin-top: 1.5rem;">
+        <a href="/" class="btn btn-primary">Voltar para o início</a>
+        <a href="/servicos/" class="btn btn-secondary">Ver serviços</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

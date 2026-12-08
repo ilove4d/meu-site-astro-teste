@@ -1,0 +1,105 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({
+    params: { slug: service.id },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+
+const serviceUrl = `/servicos/${service.id}/`;
+const breadcrumbs = [
+  { name: 'Início', url: '/' },
+  { name: 'Serviços', url: '/servicos/' },
+  { name: service.data.title, url: serviceUrl },
+];
+---
+
+<BaseLayout
+  title={service.data.title}
+  description={service.data.description}
+  breadcrumbs={breadcrumbs}
+  service={{
+    name: service.data.title,
+    description: service.data.description,
+    url: serviceUrl,
+  }}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Início</a></li>
+          <li><a href="/servicos/">Serviços</a></li>
+          <li aria-current="page">{service.data.title}</li>
+        </ol>
+      </nav>
+
+      <div class="service-layout">
+        <article class="prose">
+          <span class="eyebrow">{service.data.icon}</span>
+          <h1>{service.data.title}</h1>
+          <p class="service-lead">{service.data.description}</p>
+          <Content />
+        </article>
+
+        <aside class="service-sidebar">
+          <div class="card">
+            <div>
+              <h3>Principais benefícios</h3>
+              <ul class="benefits-list">
+                {service.data.benefits.map((benefit) => <li>{benefit}</li>)}
+              </ul>
+            </div>
+            <a href="/contato/" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem;">
+              {service.data.ctaText}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .service-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .service-lead {
+    font-size: 1.15rem;
+    color: var(--color-text);
+  }
+
+  .service-sidebar {
+    position: sticky;
+    top: 90px;
+  }
+
+  .benefits-list {
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--color-text-muted);
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 900px) {
+    .service-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .service-sidebar {
+      position: static;
+    }
+  }
+</style>

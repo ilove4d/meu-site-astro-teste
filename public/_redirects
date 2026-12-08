@@ -1,0 +1,7 @@
+# Modelo de redirecionamentos 301 para o Cloudflare Pages
+# Ideal para preservar autoridade de SEO ao migrar sites antigos (ex: WordPress)
+#
+# Sintaxe:
+# /url-antiga/   /nova-url/   301
+# /blog/artigo-antigo   /blog/novo-artigo/   301
+# /categoria/*   /blog/   301

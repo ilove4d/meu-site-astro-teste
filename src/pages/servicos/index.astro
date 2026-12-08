@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: 'Início', url: '/' },
+  { name: 'Serviços', url: '/servicos/' },
+];
+---
+
+<BaseLayout
+  title="Serviços"
+  description="Conheça nossas soluções em SEO técnico, criação de sites ultrarrápidos em Astro e migração para Cloudflare Pages."
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Início</a></li>
+          <li aria-current="page">Serviços</li>
+        </ol>
+      </nav>
+
+      <div class="section-header">
+        <span class="eyebrow">Catálogo de Serviços</span>
+        <h1>Soluções completas para performance e SEO</h1>
+        <p>
+          Adicione ou edite arquivos Markdown em <code>src/content/services/</code> para atualizar
+          automaticamente esta página e os respectivos schemas.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        {
+          services.map((service) => (
+            <article class="card">
+              <div>
+                <div class="card-icon" aria-hidden="true">
+                  {service.data.icon}
+                </div>
+                <h2>{service.data.title}</h2>
+                <p>{service.data.description}</p>
+              </div>
+              <a href={`/servicos/${service.id}/`} class="card-link">
+                Ver detalhes do serviço →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
